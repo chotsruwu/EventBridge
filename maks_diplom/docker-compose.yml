@@ -1,0 +1,42 @@
+services:
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: eventbridge
+      POSTGRES_PASSWORD: eventbridge
+      POSTGRES_DB: eventbridge
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eventbridge -d eventbridge"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://eventbridge:eventbridge@db:5432/eventbridge
+      SMTP_HOST: mailhog
+      SMTP_PORT: "1025"
+      MAIL_FROM: noreply@eventbridge.local
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+
+volumes:
+  pgdata:

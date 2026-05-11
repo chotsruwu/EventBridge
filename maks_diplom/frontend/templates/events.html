@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section section--tight" aria-labelledby="catalog-title">
+  <div class="container">
+    <header class="section__head">
+      <h1 id="catalog-title">Вся афиша в одном окне</h1>
+      <p class="section__sub">Листайте, ищите по словам, переключайте категории — и находите повод выйти из дома сегодня или в выходные.</p>
+    </header>
+
+    <form class="filters" id="event-filters" data-component="event-filters" novalidate>
+      <div class="filters__row">
+        <label class="field">
+          <span class="field__label">Что ищем</span>
+          <input type="search" name="q" placeholder="Джаз, лекция, настолки…" autocomplete="off" data-filter="q">
+        </label>
+        <label class="field">
+          <span class="field__label">Настроение</span>
+          <select name="category" data-filter="category">
+            <option value="">Любое</option>
+          </select>
+        </label>
+        <button type="submit" class="button button--primary">Показать</button>
+        <button type="reset" class="button button--ghost" data-action="reset-filters">С чистого листа</button>
+      </div>
+    </form>
+
+    <div id="events-status" class="status-line" role="status" aria-live="polite"></div>
+    <ul class="card-grid" id="events-list" data-list="events-catalog"></ul>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/events.js" defer></script>
+{% endblock %}

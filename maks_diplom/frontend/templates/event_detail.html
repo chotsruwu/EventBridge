@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="article-event" itemscope itemtype="https://schema.org/Event">
+  <header class="article-event__head">
+    <div class="container container--narrow">
+      <p class="article-event__meta">
+        {% if event.category %}
+        <span class="card__badge" data-category="{{ event.category.slug }}">{{ event.category.name }}</span>
+        {% endif %}
+        <time itemprop="startDate" datetime="{{ event.start_at.isoformat() }}">{{ event.start_at.strftime('%d.%m.%Y %H:%M') }}</time>
+        {% if event.end_at %}
+        — <time itemprop="endDate" datetime="{{ event.end_at.isoformat() }}">{{ event.end_at.strftime('%H:%M') }}</time>
+        {% endif %}
+      </p>
+      <h1 itemprop="name">{{ event.title }}</h1>
+      {% if event.organization %}
+      <p class="article-event__organizer">Ведут встречу: <strong>{{ event.organization.name }}</strong></p>
+      {% endif %}
+      <p class="article-event__location" itemprop="location" itemscope itemtype="https://schema.org/Place">
+        <span itemprop="name">{{ event.location }}</span>
+      </p>
+    </div>
+  </header>
+  <div class="container container--narrow article-event__body">
+    <div itemprop="description" class="prose">
+      {% for line in event.description.splitlines() %}
+      <p>{{ line }}</p>
+      {% endfor %}
+    </div>
+    {% if event.details %}
+    <section class="prose article-event__extra" aria-labelledby="det-title">
+      <h2 id="det-title">Подробности</h2>
+      {% for line in event.details.splitlines() %}
+      <p>{{ line }}</p>
+      {% endfor %}
+    </section>
+    {% endif %}
+    {% if event.program %}
+    <section class="prose article-event__extra" aria-labelledby="prog-title">
+      <h2 id="prog-title">Программа</h2>
+      <pre class="event-pre">{{ event.program }}</pre>
+    </section>
+    {% endif %}
+    {% if event.venue_info %}
+    <section class="prose article-event__extra" aria-labelledby="venue-title">
+      <h2 id="venue-title">Как добраться</h2>
+      {% for line in event.venue_info.splitlines() %}
+      <p>{{ line }}</p>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if current_user and current_user.role.value == 'attendee' %}
+    <section class="panel article-event__rsvp" aria-labelledby="rsvp-title">
+      <h2 id="rsvp-title">Запись</h2>
+      <p>Нажмите кнопку — мы пришлём на почту напоминание с адресом и временем, чтобы ничего не потерялось в сумке с билетами.</p>
+      <p>
+        <button type="button" class="button button--primary" id="detail-register-btn" data-event-slug="{{ event.slug }}">Записаться на мероприятие</button>
+      </p>
+      <p id="detail-register-status" class="status-line" role="status" aria-live="polite"></p>
+    </section>
+    {% elif not current_user %}
+    <p class="article-event__hint"><a href="/login?next={{ request.url.path }}">Войдите</a> или <a href="/register">зарегистрируйтесь</a> — и запись откроется здесь же.</p>
+    {% endif %}
+
+    <section class="panel article-event__share" aria-labelledby="share-title">
+      <h2 id="share-title">Рассказать друзьям</h2>
+      <p class="section__sub">Ссылка на эту страницу или мессенджер — как удобнее. Файл .ics пригодится, чтобы дата не потерялась в календаре.</p>
+      <p class="share-row">
+        <button type="button" class="button button--ghost" id="share-copy-btn">Скопировать ссылку</button>
+        <a class="button button--ghost" id="share-tg" href="#" target="_blank" rel="noopener">Открыть в Telegram</a>
+        {% if current_user %}
+        <a class="button button--ghost" href="/api/events/ical/{{ event.slug }}">Скачать для календаря (.ics)</a>
+        {% endif %}
+      </p>
+    </section>
+
+    <p class="article-event__back"><a href="/events">← В каталог</a></p>
+  </div>
+</article>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/event_detail.js" defer></script>
+{% endblock %}

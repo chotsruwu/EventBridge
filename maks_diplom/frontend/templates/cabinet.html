@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section" aria-labelledby="cab-title">
+  <div class="container">
+    <header class="section__head">
+      <h1 id="cab-title">Ваш пульт от афиши</h1>
+      <p class="section__sub">Здесь оживают даты, тексты и места встреч. Выберите организацию слева — и добавляйте события: они сразу уйдут в общий каталог и на главную, где их увидят те, кто ищет повод выйти из дома.</p>
+    </header>
+
+    <div class="cabinet-top panel" data-region="cabinet-org">
+      <h2 class="panel__title">Организация</h2>
+      <p id="cabinet-org-empty" class="status-line" hidden>Пока ни одной «подписи» — <a href="/organization/new">создайте площадку</a>, и можно публиковать первый анонс.</p>
+      <label class="field field--inline">
+        <span class="field__label">Выберите организацию</span>
+        <select id="cabinet-org-select" data-cabinet-org-select></select>
+      </label>
+    </div>
+
+    <div class="admin-grid">
+      <section class="panel" aria-labelledby="cab-create-title">
+        <h2 id="cab-create-title" class="panel__title">Новый повод встретиться</h2>
+        <form id="cabinet-event-form" class="stack-form" data-mode="create">
+          <input type="hidden" name="event_id" id="cabinet-event-id" value="">
+          <label class="field">
+            <span class="field__label">Заголовок</span>
+            <input name="title" required minlength="3" maxlength="255">
+          </label>
+          <label class="field">
+            <span class="field__label">Короткая ссылка (латиницей)</span>
+            <input name="slug" required pattern="[a-z0-9-]+" placeholder="jazz-saturday">
+          </label>
+          <label class="field">
+            <span class="field__label">Краткое описание (карточка)</span>
+            <textarea name="description" required minlength="10" rows="3"></textarea>
+          </label>
+          <label class="field">
+            <span class="field__label">Подробности для гостей</span>
+            <textarea name="details" rows="3" placeholder="Что ждёт гостей, дресс-код, что взять с собой…"></textarea>
+          </label>
+          <label class="field">
+            <span class="field__label">Программа</span>
+            <textarea name="program" rows="2" placeholder="Тайминг, доклады…"></textarea>
+          </label>
+          <label class="field">
+            <span class="field__label">Как добраться / вход</span>
+            <textarea name="venue_info" rows="2"></textarea>
+          </label>
+          <label class="field">
+            <span class="field__label">Адрес / место</span>
+            <input name="location" required>
+          </label>
+          <label class="field">
+            <span class="field__label">Контакт для участников (почта)</span>
+            <input name="contact_email" type="email" placeholder="необязательно">
+          </label>
+          <label class="field">
+            <span class="field__label">Начало</span>
+            <input name="start_at" type="datetime-local" required>
+          </label>
+          <label class="field">
+            <span class="field__label">Настроение / тип</span>
+            <select name="category_id" id="cabinet-category" required></select>
+          </label>
+          <p class="cabinet-actions">
+            <button type="submit" class="button button--primary" id="cabinet-submit-btn">Создать событие</button>
+            <button type="button" class="button button--ghost" id="cabinet-cancel-edit" hidden data-action="cancel-edit">Отменить редактирование</button>
+          </p>
+        </form>
+        <p id="cabinet-form-status" class="status-line" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="cab-list-title">
+        <h2 id="cab-list-title" class="panel__title">Ваши события</h2>
+        <p class="panel__hint">Кнопка «Список гостей» скачивает файл со всеми записями на выбранное мероприятие.</p>
+        <ul id="cabinet-events-list" class="cabinet-events" data-cabinet-events></ul>
+        <p id="cabinet-events-empty" class="status-line" hidden>Тишина — самое время придумать дату, которая станет чьим-то планом на вечер.</p>
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/cabinet.js" defer></script>
+{% endblock %}

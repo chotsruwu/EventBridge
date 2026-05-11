@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero hero--accent" aria-labelledby="hero-title">
+  <div class="container hero__inner">
+    <h1 id="hero-title" class="hero__title">Город, который не хочется пропускать</h1>
+    <p class="hero__lead">EventBridge собирает афишу Ростова в одном окне: кто, где и во сколько. Выберите встречу по душе, загляните в детали одним кликом — и записывайтесь: мы напомним адрес и время на почте, чтобы ничего не потерялось в суматохе дня.</p>
+    <p class="hero__actions">
+      <a class="button button--primary" href="/events">Смотреть афишу</a>
+      {% if not current_user %}
+      <a class="button button--ghost" href="/about">Как это работает</a>
+      {% elif current_user.role.value == 'attendee' %}
+      <span class="hero__pill" data-user-role="attendee">Режим «я в теме событий»</span>
+      {% endif %}
+    </p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="upcoming-title">
+  <div class="container">
+    <header class="section__head">
+      <h2 id="upcoming-title">Скоро в городе</h2>
+      {% if upcoming %}
+      <p class="section__sub">Загляните в карточку — там и слова организатора, и нюансы «как добраться», без лишней суеты.</p>
+      {% else %}
+      <p class="section__sub">Пока тихо — зато есть место для вашего первого анонса. Если вы ведёте площадку или проект, загляните в кабинет: как только опубликуете событие, оно появится здесь и в общей афише.</p>
+      {% endif %}
+    </header>
+    <ul class="card-grid" data-list="events-preview">
+      {% for ev in upcoming %}
+      <li>
+        <article class="card card--rich" data-event-id="{{ ev.id }}">
+          <header class="card__head">
+            <p class="card__meta">
+              <time datetime="{{ ev.start_at.isoformat() }}">{{ ev.start_at.strftime('%d.%m.%Y %H:%M') }}</time>
+              {% if ev.category %}
+              <span class="card__badge" data-category="{{ ev.category.slug }}">{{ ev.category.name }}</span>
+              {% endif %}
+            </p>
+            <h3 class="card__title">{{ ev.title }}</h3>
+            {% if ev.organization %}
+            <p class="card__organizer">Организатор: <strong data-org-name>{{ ev.organization.name }}</strong></p>
+            {% endif %}
+          </header>
+          <p class="card__excerpt">{{ ev.description[:140] }}{% if ev.description|length > 140 %}…{% endif %}</p>
+          <p class="card__location">{{ ev.location }}</p>
+          <p class="card__actions">
+            <button type="button" class="button button--primary" data-open-event data-event-slug="{{ ev.slug }}">Подробнее</button>
+            <a class="button button--ghost" href="/events/{{ ev.slug }}">Страница события</a>
+          </p>
+        </article>
+      </li>
+      {% else %}
+      <li><p>Пока нет событий — загляните позже.</p></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<div id="event-modal" class="modal" hidden data-modal="event">
+  <div class="modal__backdrop" data-close-modal tabindex="-1" aria-hidden="true"></div>
+  <div
+    class="modal__dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-event-title"
+    aria-describedby="modal-event-desc"
+  >
+    <button type="button" class="modal__close" data-close-modal aria-label="Закрыть">×</button>
+    <header class="modal__head">
+      <p class="modal__meta" id="modal-event-meta"></p>
+      <h2 id="modal-event-title" class="modal__title"></h2>
+      <p class="modal__org" id="modal-event-org" hidden></p>
+      <p class="modal__location" id="modal-event-location"></p>
+    </header>
+    <div class="modal__body" id="modal-event-desc">
+      <section class="modal__section" aria-labelledby="modal-sec-desc">
+        <h3 id="modal-sec-desc" class="modal__section-title">О событии</h3>
+        <div class="modal__prose" id="modal-event-body"></div>
+      </section>
+      <section class="modal__section" id="modal-sec-details-wrap" hidden aria-labelledby="modal-sec-details">
+        <h3 id="modal-sec-details" class="modal__section-title">Подробности</h3>
+        <div class="modal__prose" id="modal-event-details"></div>
+      </section>
+      <section class="modal__section" id="modal-sec-program-wrap" hidden aria-labelledby="modal-sec-program">
+        <h3 id="modal-sec-program" class="modal__section-title">Программа</h3>
+        <div class="modal__prose" id="modal-event-program"></div>
+      </section>
+      <section class="modal__section" id="modal-sec-venue-wrap" hidden aria-labelledby="modal-sec-venue">
+        <h3 id="modal-sec-venue" class="modal__section-title">Площадка и вход</h3>
+        <div class="modal__prose" id="modal-event-venue"></div>
+      </section>
+    </div>
+    <footer class="modal__footer">
+      <p id="modal-register-status" class="status-line" role="status" aria-live="polite" hidden></p>
+      {% if current_user and current_user.role.value == 'attendee' %}
+      <button type="button" class="button button--primary" id="modal-register-btn" data-register-for="">Записаться</button>
+      {% else %}
+      <p class="modal__hint" data-modal-hint-register>{% if not current_user %}<a href="/login?next=/">Войдите</a> или <a href="/register">создайте аккаунт</a> — и можно записаться в один клик.{% else %}Запись открыта тем, кто пришёл на афишу как зритель.{% endif %}</p>
+      {% endif %}
+      <p class="modal__share-row">
+        <button type="button" class="button button--ghost" id="modal-copy-link">Скопировать ссылку</button>
+        {% if current_user %}<a class="button button--ghost" id="modal-ical-link" href="#">В календарь (.ics)</a>{% endif %}
+      </p>
+      <a class="button button--ghost" id="modal-page-link" href="#">Читать на отдельной странице</a>
+    </footer>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/home.js" defer></script>
+{% endblock %}

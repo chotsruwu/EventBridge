@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section section--tight" aria-labelledby="org-new-title">
+  <div class="container container--narrow">
+    <header class="section__head">
+      <h1 id="org-new-title">Ваша сцена, ваше имя</h1>
+      <p class="section__sub">Дайте организации человеческое название — так её проще узнают в афише. Короткое описание поможет людям понять, чем вы живёте: школа танцев, клуб настолок или вечерняя школа кода.</p>
+    </header>
+    <form id="form-org-new" class="stack-form auth-form" data-endpoint="/api/organizations">
+      <label class="field">
+        <span class="field__label">Как вас называть в каталоге</span>
+        <input name="name" required minlength="2" maxlength="255" placeholder="Например: «Ростов джазит»">
+      </label>
+      <label class="field">
+        <span class="field__label">Короткая ссылка (латиницей, по желанию)</span>
+        <input name="slug" maxlength="160" pattern="[a-z0-9-]*" placeholder="rostov-jazz — если не заполните, придумаем сами">
+      </label>
+      <label class="field">
+        <span class="field__label">О вас в двух фразах</span>
+        <textarea name="description" rows="3" maxlength="4000" placeholder="Кого вы собираете и что люди унесут с собой после встречи"></textarea>
+      </label>
+      <button type="submit" class="button button--primary">Сохранить и идти в кабинет</button>
+    </form>
+    <p id="org-new-status" class="status-line" role="status" aria-live="polite"></p>
+    <p class="auth-footnote"><a href="/cabinet">← Назад в кабинет</a></p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/organization_new.js" defer></script>
+{% endblock %}

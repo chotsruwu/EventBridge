@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section section--tight" aria-labelledby="reg-title">
+  <div class="container container--narrow">
+    <header class="section__head">
+      <h1 id="reg-title">Создайте аккаунт</h1>
+      <p class="section__sub">Ростов живёт событиями — концертами, лекциями, выставками и встречами. Здесь вы либо находите то, что вам откликается, либо сами выводите людей на интересные идеи. Укажите почту, придумайте имя и пароль, а ползунком скажите: пришли посмотреть или пришли провести.</p>
+    </header>
+
+    <form id="form-register" class="stack-form auth-form" novalidate>
+      <div class="role-toggle" data-component="role-toggle">
+        <p class="role-toggle__hint" id="role-toggle-hint">Что ближе по духу?</p>
+        <div class="role-toggle__row">
+          <span class="role-toggle__label" id="role-label-left" data-active="true">Хочу ходить на события</span>
+          <input
+            type="range"
+            id="reg-role-slider"
+            class="role-toggle__slider"
+            min="0"
+            max="1"
+            value="0"
+            step="1"
+            aria-valuemin="0"
+            aria-valuemax="1"
+            aria-valuenow="0"
+            aria-labelledby="role-toggle-hint"
+            aria-label="Слева — гость афиши, справа — автор встреч"
+          >
+          <span class="role-toggle__label" id="role-label-right">Хочу что-то провести</span>
+        </div>
+      </div>
+      <input type="hidden" name="role" id="reg-role-value" value="attendee">
+
+      <label class="field">
+        <span class="field__label">Электронная почта</span>
+        <input name="email" type="email" required autocomplete="email">
+      </label>
+      <label class="field">
+        <span class="field__label">Имя пользователя</span>
+        <input name="username" required minlength="2" maxlength="80" pattern="[\w.-]+" autocomplete="username">
+      </label>
+      <label class="field">
+        <span class="field__label">Пароль</span>
+        <input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+      </label>
+      <button type="submit" class="button button--primary">Поехали</button>
+    </form>
+    <p id="reg-status" class="status-line" role="status" aria-live="polite"></p>
+    <p class="auth-footnote">Уже с нами? <a href="/login">Войти по почте</a></p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/auth_register.js" defer></script>
+{% endblock %}

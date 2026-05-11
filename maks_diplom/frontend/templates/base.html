@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="{{ meta_description }}">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="geo.region" content="RU-ROS">
+  <meta name="geo.placename" content="Ростов-на-Дону">
+  <title>{{ meta_title }}</title>
+  <link rel="canonical" href="{{ og_url }}">
+  <meta property="og:title" content="{{ og_title }}">
+  <meta property="og:description" content="{{ og_description }}">
+  <meta property="og:url" content="{{ og_url }}">
+  <meta property="og:type" content="{{ og_type|default('website') }}">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="EventBridge">
+  {% if og_image %}
+  <meta property="og:image" content="{{ og_image }}">
+  <meta name="twitter:image" content="{{ og_image }}">
+  {% endif %}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ og_title }}">
+  <meta name="twitter:description" content="{{ og_description }}">
+  <link rel="stylesheet" href="/static/css/main.css">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+{% set active = active|default('') %}
+  <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+  <header class="site-header" data-region="masthead">
+    <div class="container header__inner">
+      <a class="logo" href="{% if current_user %}/{% else %}/register{% endif %}" data-brand>EventBridge</a>
+      <p class="tagline">афиша, которая не шумит — просто собирает людей</p>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>С меню</button>
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация" data-collapsible="nav">
+        <ul class="nav-list">
+          {% if current_user %}
+          <li><a href="/" {% if active == 'home' %}aria-current="page"{% endif %}>Главная</a></li>
+          <li><a href="/events" {% if active == 'events' %}aria-current="page"{% endif %}>Каталог</a></li>
+          <li><a href="/my" {% if active == 'my' %}aria-current="page"{% endif %}>Мои записи</a></li>
+          <li><a href="/about" {% if active == 'about' %}aria-current="page"{% endif %}>О проекте</a></li>
+          <li><a href="/contacts" {% if active == 'contacts' %}aria-current="page"{% endif %}>Контакты</a></li>
+          {% if current_user.role.value == 'organizer' %}
+          <li><a href="/cabinet" {% if active == 'cabinet' %}aria-current="page"{% endif %}>Кабинет</a></li>
+          <li><a href="/organization/new" {% if active == 'org' %}aria-current="page"{% endif %}>Новая площадка</a></li>
+          {% endif %}
+          <li>
+            <form method="post" action="/logout" class="nav-logout">
+              <button type="submit" class="nav-logout__btn">Выйти ({{ current_user.username }})</button>
+            </form>
+          </li>
+          {% else %}
+          <li><a href="/login" {% if active == 'login' %}aria-current="page"{% endif %}>Вход</a></li>
+          <li><a href="/register" {% if active == 'register' %}aria-current="page"{% endif %}>Регистрация</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer" data-region="footer">
+    <div class="container footer__grid">
+      <section aria-labelledby="footer-about">
+        <h2 id="footer-about" class="footer__heading">EventBridge</h2>
+        <p>Собираем городские встречи в одном спокойном месте: приходите смотреть или приходите делиться.</p>
+      </section>
+      <section aria-labelledby="footer-nav">
+        <h2 id="footer-nav" class="footer__heading">Разделы</h2>
+        <ul class="footer-links">
+          <li><a href="/events">Каталог</a></li>
+          <li><a href="/about">О проекте</a></li>
+          <li><a href="/contacts">Контакты</a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="footer-meta">
+        <h2 id="footer-meta" class="footer__heading">Город</h2>
+        <p>Ростов-на-Дону, Россия</p>
+      </section>
+    </div>
+    <p class="footer__copy"><small>© {{ now_year }} EventBridge</small></p>
+  </footer>
+
+  <script src="/static/js/main.js" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

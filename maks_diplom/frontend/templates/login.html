@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section section--tight" aria-labelledby="login-title">
+  <div class="container container--narrow">
+    <header class="section__head">
+      <h1 id="login-title">С возвращением</h1>
+      <p class="section__sub">Введите почту и пароль — и снова в поток: афиша, записи и ваши события, если вы организатор.</p>
+    </header>
+    <form id="form-login" class="stack-form auth-form" data-endpoint="/api/auth/login">
+      <input type="hidden" name="next" id="login-next" value="/">
+      <label class="field">
+        <span class="field__label">Почта</span>
+        <input name="email" type="email" required autocomplete="username">
+      </label>
+      <label class="field">
+        <span class="field__label">Пароль</span>
+        <input name="password" type="password" required autocomplete="current-password">
+      </label>
+      <button type="submit" class="button button--primary">Войти</button>
+    </form>
+    <p id="login-status" class="status-line" role="status" aria-live="polite"></p>
+    <p class="auth-footnote">Первый раз здесь? <a href="/register">Зарегистрироваться</a></p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/auth_login.js" defer></script>
+{% endblock %}

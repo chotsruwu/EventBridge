@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section section--tight" aria-labelledby="my-title">
+  <div class="container">
+    <header class="section__head">
+      <h1 id="my-title">Мои записи</h1>
+      <p class="section__sub" data-my-intro>Загружаем ваши планы…</p>
+    </header>
+    <div id="my-status" class="status-line" role="status" aria-live="polite"></div>
+    <ul class="card-grid" id="my-reg-list" data-my-list></ul>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/my.js" defer></script>
+{% endblock %}
